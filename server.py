@@ -25,4 +25,6 @@ async def try_on(cloth: UploadFile, person: UploadFile):
         )
     )
 
-    return {"result": result}
+    return {
+        "result": f"https://weshopai-weshopai-virtual-try-on.hf.space/gradio_api/file={result}"
+    }
