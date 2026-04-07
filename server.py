@@ -1,22 +1,28 @@
+from fastapi import FastAPI, UploadFile
 from gradio_client import Client, handle_file
-import shutil
+import asyncio
 
-print("WeShopAI sinab ko'rilmoqda...")
-try:
-    client = Client(
-        "WeShopAI/WeShopAI-Virtual-Try-On",
-        verbose=False,
-        httpx_kwargs={"timeout": 300}
-    )
-    
-    result = client.predict(
-        main_image=handle_file("cloth.jpg"),
-        background_image=handle_file("person.jpg"),
-        api_name="/generate_image"
-    )
-    
-    shutil.copy(result, "weshop_natija.png")
-    print("✅ Saqlandi: weshop_natija.png")
+app = FastAPI()
 
-except Exception as e:
-    print(f"❌ Xato: {e}")
+client = Client("WeShopAI/WeShopAI-Virtual-Try-On")
+
+@app.post("/tryon")
+async def try_on(cloth: UploadFile, person: UploadFile):
+    with open("cloth.jpg", "wb") as f:
+        f.write(await cloth.read())
+
+    with open("person.jpg", "wb") as f:
+        f.write(await person.read())
+
+    loop = asyncio.get_event_loop()
+
+    result = await loop.run_in_executor(
+        None,
+        lambda: client.predict(
+            main_image=handle_file("cloth.jpg"),
+            background_image=handle_file("person.jpg"),
+            api_name="/generate_image"
+        )
+    )
+
+    return {"result": result}
