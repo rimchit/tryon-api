@@ -25,7 +25,6 @@ def tryon():
             main_image=kiyim,
             background_image=odam,
             api_name="/generate_image",
-            timeout=120
         )
 
         print("✅ RESULT:", result)
