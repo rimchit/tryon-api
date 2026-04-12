@@ -3,6 +3,7 @@ from gradio_client import Client, handle_file
 import os
 import shutil
 import uuid
+import requests  # 🔥 qo‘shildi
 
 app = Flask(__name__)
 
@@ -34,7 +35,6 @@ def tryon():
     try:
         print("🚀 Gradio ishlayapti...")
 
-        # 👉 SENING KOD (O'ZGARTIRILMAGAN)
         result = client.predict(
             main_image=handle_file(kiyim_path),
             background_image=handle_file(odam_path),
@@ -43,8 +43,13 @@ def tryon():
 
         print("✅ RESULT:", result)
 
-        # 👉 aynan sen qilgan narsa
-        shutil.copy(result, result_path)
+        # 🔥 ENG MUHIM FIX
+        if isinstance(result, str) and result.startswith("http"):
+            r = requests.get(result)
+            with open(result_path, "wb") as f:
+                f.write(r.content)
+        else:
+            shutil.copy(result, result_path)
 
         return send_file(result_path, mimetype="image/jpeg")
 
@@ -58,4 +63,4 @@ def tryon():
             os.remove(odam_path)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000)
